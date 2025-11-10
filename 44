@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Poke House – Monte a Bowl 🥗</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <!-- Framer Motion -->
+  <script src="https://unpkg.com/framer-motion/dist/framer-motion.umd.js"></script>
+  <!-- Babel (para permitir JSX direto aqui) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, -sans-serif;
+      background: #000;
+    }
+    #root {
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="env,react">
+    const { useState, useEffect, useMemo, useRef } = React;
+    const { motion, AnimatePresence } = window['framer-motion'];
+
+    const TITLE_COLOR = "#404fc2";
+
+    // =============================
+    // Dados de Ingredientes
+    // =============================
+    const INGREDIENTS = {
+      bases: [
+        "Arroz de sushi",
+        "Arroz preto",
+        "Quinoa",
+        "Arroz basmati",
+        "Coconut Basmati",
+        "Espinafres",
+        "Alface",
+      ],
+      baseSauces: [
+        "Azeite",
+        "Azeite de Limão",
+        "Vinagrete",
+        "Ponzu",
+        "Sriracha mayo",
+        "Hawaii",
+        "Não leva",
+      ],
+      greens: [
+        "Batata doce com alecrim",
+        "Brócolis",
+        "Milho",
+        "Abacaxi",
+        "Edamame",
+        "Tomate cherry",
+        "Couve roxa",
+        "Courgette",
+        "Cenoura",
+        "Grana Padano",
+        "Pepino",
+        "Queijo feta",
+        "Jalapenos",
+        "Cebola roxa",
+        "Azeitonas",
+        "Abacate",
+        "Philadelphia",
+        "Wakame",
+        "Manga",
+        "Hummus",
+      ],
+      proteins: [
+        "Salmão braseado",
+        "Lombo de salmão",
+        "Frango",
+        "Frango teriyaki",
+        "Frango blackened",
+        "Camarão",
+        "Juicy Salmon",
+        "Juicy Tuna",
+        "Sriracha Salmon",
+        "Salmão",
+        "Atum",
+        "Tofu grelhado",
+        "Ovo cozido",
+      ],
+      sauces: [
+        "Creamy Caesar",
+        "Creme de abacate",
+        "Spicy peanuts",
+        "Mel",
+        "Sriracha mayo",
+        "Wasabi mayo",
+        "Vegan mayo",
+        "Azeite",
+        "Azeite de limão",
+        "Manjericão e hortelã",
+        "Vinagrete",
+        "Sriracha drizzle",
+        "Soja",
+        "Teriyaki",
+        "Ponzu",
+        "Especial",
+        "Hawaii",
+      ],
+      crispies: [
+        "Cebola frita",
+        "Ervilhas wasabi",
+        "Algas nori",
+        "Amêndoa",
+        "Batata doce crocante",
+        "Lima",
+        "Bacon",
+        "Croutons",
+        "Não leva",
+      ],
+      sesame: ["Sim", "Não"],
+    };
+
+    // =============================
+    // Receitas Oficiais
+    // =============================
+    const RECIPES = [
+      {
+        id: "sunny-salmon",
+        name: "Sunny Salmon 🌞",
+        color: "#7da9e3",
+        base: ["Arroz de sushi", "Arroz de sushi"],
+        baseSauce: [],
+        greens: ["Abacate", "Couve roxa", "Edamame"],
+        proteins: ["Juicy Salmon", "Juicy Salmon"],
+        sauces: ["Especial", "Creme de abacate"],
+        crispy: [],
+        sesame: "Sim",
+      },
+      {
+        id: "spicy-tuna",
+        name: "Spicy Tuna 🐟",
+        color: "#7da9e3",
+        base: ["Arroz de sushi", "Arroz de sushi"],
+        baseSauce: ["Hawaii"],
+        greens: ["Couve roxa", "Pepino", "Cenoura"],
+        proteins: ["Atum", "Atum"],
+        sauces: ["Ponzu", "Spicy peanuts"],
+        crispy: ["Cebola frita"],
+        sesame: "Sim",
+      },
+      {
+        id: "very-vegan",
+        name: "Very Vegan 🌿",
+        color: "#7da9e3",
+        base: ["Quinoa", "Quinoa"],
+        baseSauce: [],
+        greens: ["Abacate", "Milho", "Cenoura"],
+        proteins: ["Tofu grelhado", "Tofu grelhado"],
+        sauces: ["Teriyaki"],
+        crispy: ["Batata doce crocante"],
+        sesame: "Sim",
+      },
+      {
+        id: "chicken",
+        name: "Chicken 🐔",
+        color: "#7da9e3",
+        base: ["Arroz de sushi", "Arroz de sushi"],
+        baseSauce: [],
+        greens: ["Couve roxa", "Tomate cherry", "Courgette"],
+        proteins: ["Frango teriyaki", "Frango teriyaki"],
+        sauces: ["Teriyaki", "Sriracha mayo"],
+        crispy: ["Amêndoa"],
+        sesame: "Sim",
+      },
+      {
+        id: "fire-salmon",
+        name: "Fire Salmon 🔥",
+        color: "#7da9e3",
+        base: ["Arroz de sushi", "Arroz de sushi"],
+        baseSauce: ["Sriracha mayo"],
+        greens: ["Jalapenos", "Tomate cherry", "Pepino"],
+        proteins: ["Salmão", "Salmão"],
+        sauces: ["Sriracha mayo"],
+        crispy: ["Cebola frita"],
+        sesame: "Sim",
+      },
+      {
+        id: "mixed-seas",
+        name: "Mixed Seas 🌊",
+        color: "#7da9e3",
+        base: ["Arroz de sushi", "Arroz de sushi"],
+        baseSauce: [],
+        greens: ["Manga", "Wakame", "Cenoura", "Cebola roxa"],
+        proteins: ["Atum", "Salmão"],
+        sauces: ["Ponzu"],
+        crispy: ["Ervilhas wasabi"],
+        sesame: "Sim",
+      },
+      {
+        id: "exotic-salmon",
+        name: "Exotic Salmon 🥗",
+        color: "#7da9e3",
+        base: ["Coconut Basmati", "Espinafres", "Espinafres", "Espinafres", "Espinafres"],
+        baseSauce: ["Azeite de Limão"],
+        greens: ["Batata doce com alecrim", "Batata doce com alecrim", "Brócolis", "Abacate"],
+        proteins: ["Lombo de salmão", "Lombo de salmão", "Lombo de salmão"],
+        sauces: ["Wasabi mayo"],
+        crispy: [],
+        sesame: "Não",
+      },
+    ];
+
+    // =============================
+    // Fases
+    // =============================
+    const PHASES = [
+      { key: "base",      title: "1️⃣ – Base:",         hint: "Escolha até DUAS bases.",        repeatable: true },
+      { key: "baseSauce", title: "2️⃣ – Molho da base:",hint: "Escolha o molho da base.",       repeatable: false },
+      { key: "greens",    title: "3️⃣ – Greens:",       hint: "Escolha até QUATRO greens.",     repeatable: true },
+      { key: "proteins",  title: "4️⃣ – Proteína:",     hint: "Escolha até DUAS proteínas.",    repeatable: true },
+      { key: "sauces",    title: "5️⃣ – Molho final:",  hint: "Escolha até DOIS molhos.",       repeatable: false },
+      { key: "crispy",    title: "6️⃣ – Crispy:",       hint: "Escolha UM crispy.",             repeatable: false },
+      { key: "sesame",    title: "7️⃣ – Sésamo:",       hint: "Essa Bowl leva sésamo?",         repeatable: false },
+    ];
+
+    function usePrefersReducedMotion() {
+      const [reduce, setReduce] = useState(false);
+      useEffect(() => {
+        const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+        const onChange = () => setReduce(!!mq.matches);
+        if (mq) {
+          onChange();
+          mq.addEventListener?.("change", onChange);
+        }
+        return () => mq?.removeEventListener?.("change", onChange);
+      }, []);
+      return reduce;
+    }
+
+    function useAudioBeeps() {
+      const ctxRef = useRef(null);
+      const lastRef = useRef(0);
+
+      function ensure() {
+        if (!ctxRef.current) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctxRef.current = new AC();
+        }
+        return ctxRef.current;
+      }
+
+      function beep(freq, time = 0.09) {
+        const now = Date.now();
+        if (now - lastRef.current < 70) return;
+        lastRef.current = now;
+        const ctx = ensure();
+        if (!ctx) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + time);
+        o.start();
+        o.stop(ctx.currentTime + time + 0.02);
+      }
+
+      return {
+        happy: () => beep(880),
+        sad: () => beep(220),
+      };
+    }
+
+    function badgeCount(list, item) {
+      return list.filter((x) => x === item).length;
+    }
+
+    function titleCls() {
+      return "font-bold";
+    }
+
+    function isMobile() {
+      return window.innerWidth < 768;
+    }
+
+    // =============================
+    // Canvas de Fundo (Oceano)
+    // =============================
+    function useOceanCanvas(canvasRef, running) {
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let raf = 0;
+        let last = 0;
+        let paused = !running;
+
+        const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+        const REDUCED = mq?.matches;
+        const MOBILE = isMobile();
+        const COLORS = { sky: "#FFE6F2", w1: "#FF7CA8", w2: "#FFA3C2", w3: "#FFD0E3" };
+        const waves = [
+          { color: COLORS.w1, baseYFactor: 0.9, amplitude: 3, wavelength: 40, speed: 0.5 },
+          { color: COLORS.w2, baseYFactor: 0.8, amplitude: 2.5, wavelength: 55, speed: 0.3 },
+          { color: COLORS.w3, baseYFactor: 0.7, amplitude: 2, wavelength: 70, speed: 0.16 },
+        ];
+
+        const TARGET_FPS = REDUCED ? 15 : 30;
+        const FRAME_MS = 1000 / TARGET_FPS;
+        const FISH_COUNT = REDUCED ? 0 : MOBILE ? 4 : 6;
+
+        const fishes = [];
+        const splashes = [];
+
+        function fishFontPx(scale = 1) {
+          return Math.max(14, Math.floor(window.innerHeight * 0.03 * scale));
+        }
+
+        function createFish(stagger) {
+          return {
+            jumping: false,
+            jumpTime: 0,
+            nextSpawn: 120 + Math.floor(Math.random() * 240) + (stagger || 0),
+            x: 0,
+            y: 0,
+            baseY: 0,
+            jumpDuration: 70 + Math.floor(Math.random() * 40),
+            jumpHeight: 22 + Math.floor(Math.random() * 18),
+            sizeScale: 0.8 + Math.random() * 1.2,
+          };
+        }
+
+        function initFishes() {
+          fishes.length = 0;
+          for (let i = 0; i < FISH_COUNT; i++) fishes.push(createFish(i * 20));
+        }
+
+        function resizeCanvas() {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const dprCap = MOBILE ? 1.25 : 2;
+          const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+        }
+
+        function drawSky() {
+          ctx.fillStyle = COLORS.sky;
+          ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+
+        function drawWaveLayer(layer, timeSec) {
+          const { color, baseYFactor, amplitude, wavelength, speed } = layer;
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const baseY = Math.floor(H * baseYFactor);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x++) {
+            const y = baseY + Math.round(Math.sin(x / wavelength + timeSec * speed) * amplitude);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+          ctx.fill();
+          return baseY;
+        }
+
+        function drawEmojiFish(f) {
+          ctx.font = fishFontPx(f.sizeScale) + "px sans-serif";
+          ctx.textBaseline = "top";
+          ctx.fillText("🐟", f.x, f.y);
+        }
+
+        function drawSplash(splash) {
+          splash.particles.forEach((p) => {
+            ctx.globalAlpha = p.life / 30;
+            ctx.fillStyle = "white";
+            ctx.fillRect(p.x, p.y, 2, 2);
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        function updateSplash(splash) {
+          splash.particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.2;
+            p.life--;
+          });
+          splash.particles = splash.particles.filter((p) => p.life > 0);
+        }
+
+        function createSplash(x, y) {
+          const particles = [];
+          for (let i = 0; i < 6; i++) {
+            particles.push({
+              x: x + (Math.random() - 0.5) * 10,
+              y: y + (Math.random() - 0.5) * 2,
+              vx: (Math.random() - 0.5) * 2,
+              vy: -Math.random() * 3 - 1,
+              life: 30,
+            });
+          }
+          splashes.push({ particles });
+        }
+
+        function updateSingleFish(f) {
+          if (!f.jumping) {
+            f.nextSpawn--;
+            if (f.nextSpawn <= 0) {
+              f.jumping = true;
+              f.jumpTime = 0;
+              f.x = Math.floor(Math.random() * (window.innerWidth - 40)) + 20;
+              f.baseY = Math.floor(window.innerHeight * waves[1].baseYFactor) - 5;
+              f.nextSpawn = 240 + Math.floor(Math.random() * 240);
+            }
+          } else {
+            f.jumpTime++;
+            const t = f.jumpTime / f.jumpDuration;
+            f.y = f.baseY - Math.sin(Math.PI * t) * f.jumpHeight;
+            if (t >= 1) {
+              f.jumping = false;
+              createSplash(f.x + 10, f.baseY);
+            }
+          }
+        }
+
+        function updateFishes() {
+          fishes.forEach(updateSingleFish);
+        }
+
+        function updateSplashes() {
+          for (let i = splashes.length - 1; i >= 0; i--) {
+            updateSplash(splashes[i]);
+            if (splashes[i].particles.length === 0) splashes.splice(i, 1);
+          }
+        }
+
+        function drawFishes() {
+          fishes.forEach((f) => {
+            if (f.jumping) drawEmojiFish(f);
+          });
+        }
+
+        function drawSplashes() {
+          splashes.forEach(drawSplash);
+        }
+
+        function drawScene(nowMs) {
+          const t = nowMs / 1000;
+          drawSky();
+          drawWaveLayer(waves[2], t);
+          drawWaveLayer(waves[1], t);
+          drawFishes();
+          drawSplashes();
+          drawWaveLayer(waves[0], t);
+        }
+
+        function loop(now) {
+          if (paused) {
+            raf = requestAnimationFrame(loop);
+            return;
+          }
+          if (!last) last = now;
+          const dt = now - last;
+          if (dt >= FRAME_MS) {
+            ctx.imageSmoothingEnabled = false;
+            updateFishes();
+            updateSplashes();
+            drawScene(now);
+            last = now;
+          }
+          raf = requestAnimationFrame(loop);
+        }
+
+        function handleVisibility() {
+          paused = document.hidden || !running;
+        }
+
+        function start() {
+          resizeCanvas();
+          initFishes();
+          window.addEventListener("resize", resizeCanvas, { passive: true });
+          document.addEventListener("visibilitychange", handleVisibility);
+          handleVisibility();
+          raf = requestAnimationFrame(loop);
+        }
+
+        function stop() {
+          cancelAnimationFrame(raf);
+          window.removeEventListener("resize", resizeCanvas);
+          document.removeEventListener("visibilitychange", handleVisibility);
+        }
+
+        start();
+        return stop;
+      }, [canvasRef, running]);
+    }
+
+    // =============================
+    // Auxiliares de jogo
+    // =============================
+    function requiredCountForPhase(recipe, key) {
+      if (key === "baseSauce") return 1;
+      if (key === "crispy") return 1;
+      if (key === "sesame") return 1;
+      return (recipe[key] || []).length;
+    }
+
+    function optionsForPhase(key) {
+      switch (key) {
+        case "base": return INGREDIENTS.bases;
+        case "baseSauce": return INGREDIENTS.baseSauces;
+        case "greens": return INGREDIENTS.greens;
+        case "proteins": return INGREDIENTS.proteins;
+        case "sauces": return INGREDIENTS.sauces;
+        case "crispy": return INGREDIENTS.crispies;
+        case "sesame": return INGREDIENTS.sesame;
+        default: return [];
+      }
+    }
+
+    function isChoiceCorrect(recipe, key, choice) {
+      if (key === "sesame") return recipe.sesame === choice;
+
+      const expected = recipe[key] || [];
+      if (key === "baseSauce" || key === "crispy") {
+        const rec = expected.length === 0 ? "Não leva" : expected[0];
+        return choice === rec;
+      }
+      return expected.includes(choice);
+    }
+
+    function vibrate(ms = 8) {
+      try {
+        navigator.vibrate && navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    function randomPraise() {
+      const msgs = [
+        "Perfeita! 🤩 Sua bowl foi montada corretamente!",
+        "OMG 😱 Ficou linda! Parabéns.",
+        "Uhuul! Estudou mesmo ein?! Ficou igualzinho ao SOP. 😄",
+        "Booa!!! 😍 Ficou tudo certinho!",
+      ];
+      return msgs[Math.floor(Math.random() * msgs.length)];
+    }
+
+    function FireworksEmojis() {
+      const EMOJIS = ["❤️", "🐟", "🥑", "🍚", "🌶️", "🥗", "✨"];
+      const BURSTS = 9;
+      const PARTICLES = 14;
+
+      const bursts = useMemo(() => {
+        const arr = [];
+        for (let b = 0; b < BURSTS; b++) {
+          const x = 10 + Math.random() * 80;
+          const y = 15 + Math.random() * 70;
+          const delay = Math.random() * 0.8;
+          const parts = [];
+          const baseAngle = Math.random() * Math.PI * 2;
+          for (let p = 0; p < PARTICLES; p++) {
+            const angle = baseAngle + (p / PARTICLES) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+            const dist = 60 + Math.random() * 120;
+            const dx = Math.cos(angle) * dist;
+            const dy = Math.sin(angle) * dist;
+            const dur = 1.6 + Math.random() * 1.4;
+            const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+            parts.push({ id: `${b}-${p}`, dx, dy, dur, emoji });
+          }
+          arr.push({ id: b, x, y, delay, parts });
+        }
+        return arr;
+      }, []);
+
+      return (
+        <div className="pointer-events-none absolute inset-0">
+          {bursts.map((b) => (
+            <div
+              key={b.id}
+              className="absolute"
+              style={{ left: `${b.x}%`, top: `${b.y}%` }}
+            >
+              {b.parts.map((p) => (
+                <motion.span
+                  key={p.id}
+                  initial={{ x: 0, y: 0, opacity: 0, scale: 0.6 }}
+                  animate={{ x: p.dx, y: p.dy, opacity: [0, 1, 0], scale: [0.6, 1, 1] }}
+                  transition={{ delay: b.delay, duration: p.dur, repeat: Infinity, repeatDelay: 1.0 }}
+                  className="absolute text-2xl select-none"
+                  style={{ willChange: "transform, opacity" }}
+                >
+                  {p.emoji}
+                </motion.span>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // =============================
+    // Componente Principal
+    // =============================
+    function PokeHouseBowlGame() {
+      const reduceMotion = usePrefersReducedMotion();
+      const [activeRecipeId, setActiveRecipeId] = useState(null);
+      const [phaseIndex, setPhaseIndex] = useState(0);
+      const [selections, setSelections] = useState({
+        base: [],
+        baseSauce: [],
+        greens: [],
+        proteins: [],
+        sauces: [],
+        crispy: [],
+        sesame: [],
+      });
+      const [history, setHistory] = useState([]);
+      const [timer, setTimer] = useState(20);
+      const [phaseEmoji, setPhaseEmoji] = useState("😃");
+      const [endState, setEndState] = useState(null);
+      const [oceanPaused, setOceanPaused] = useState(false);
+
+      const canvasRef = useRef(null);
+      const ingredientsRef = useRef(null);
+      const decoysRef = useRef({});
+
+      useOceanCanvas(canvasRef, !oceanPaused && !reduceMotion);
+
+      const { happy, sad } = useAudioBeeps();
+
+      const activeRecipe = useMemo(
+        () => RECIPES.find((r) => r.id === activeRecipeId) || null,
+        [activeRecipeId]
+      );
+
+      const currentPhase = PHASES[phaseIndex];
+
+      useEffect(() => {
+        if (!activeRecipe || endState) return;
+        setTimer(20);
+        setPhaseEmoji("😃");
+      }, [phaseIndex, activeRecipeId, endState]);
+
+      useEffect(() => {
+        if (!activeRecipe || endState) return;
+        const i = setInterval(() => {
+          setTimer((t) => {
+            const nx = t - 1;
+            if (nx === 12) setPhaseEmoji("🤨");
+            if (nx === 7) setPhaseEmoji("😬");
+            if (nx === 4) setPhaseEmoji("😱");
+            if (nx <= 0) {
+              resetAll();
+              return 0;
+            }
+            return nx;
+          });
+        }, 1000);
+        return () => clearInterval(i);
+      }, [activeRecipeId, phaseIndex, endState]);
+
+      function resetAll() {
+        setActiveRecipeId(null);
+        setSelections({
+          base: [],
+          baseSauce: [],
+          greens: [],
+          proteins: [],
+          sauces: [],
+          crispy: [],
+          sesame: [],
+        });
+        setHistory([]);
+        setPhaseIndex(0);
+        setPhaseEmoji("😃");
+        setEndState(null);
+        setOceanPaused(false);
+        setTimer(20);
+      }
+
+      function handlePick(choice) {
+        if (!activeRecipe || endState || !currentPhase) return;
+
+        const key = currentPhase.key;
+        const req = requiredCountForPhase(activeRecipe, key);
+        const list = selections[key];
+
+        if (list.length >= req) return;
+
+        const ok = isChoiceCorrect(activeRecipe, key, choice);
+        if (ok) {
+          happy();
+          vibrate(8);
+        } else {
+          sad();
+          vibrate(12);
+        }
+
+        const repeatable = currentPhase.repeatable;
+        if (!repeatable && list.includes(choice)) {
+          return;
+        }
+
+        const nextList = [...list, choice];
+        const nextSel = { ...selections, [key]: nextList };
+        setSelections(nextSel);
+        setHistory((h) => [...h, { phase: key, value: choice }]);
+        setTimer(20);
+        setPhaseEmoji("😃");
+
+        if (nextList.length === req) {
+          if (phaseIndex + 1 < PHASES.length) {
+            setPhaseIndex(phaseIndex + 1);
+          } else {
+            finalize(nextSel);
+          }
+        }
+      }
+
+      function undo() {
+        if (endState || history.length === 0) return;
+        const last = history[history.length - 1];
+        const newHist = history.slice(0, -1);
+        const arr = [...selections[last.phase]];
+        arr.pop();
+        const newSel = { ...selections, [last.phase]: arr };
+        setSelections(newSel);
+        setHistory(newHist);
+
+        const need = activeRecipe ? requiredCountForPhase(activeRecipe, currentPhase.key) : 0;
+        if (selections[currentPhase.key].length === 0 && phaseIndex > 0) {
+          setPhaseIndex(Math.max(0, phaseIndex - 1));
+        } else if (selections[currentPhase.key].length < need) {
+          // mantém na fase
+        }
+      }
+
+      function finalize(allSel) {
+        if (!activeRecipe) return;
+        const mistakes = [];
+
+        function compareList(key, label) {
+          const expected = activeRecipe[key] || [];
+          if (key === "baseSauce" || key === "crispy") {
+            const expectedVal = expected.length === 0 ? "Não leva" : expected[0];
+            const picked = allSel[key][0] || "(nada)";
+            if (picked !== expectedVal) {
+              mistakes.push(`${label}: esperado "${expectedVal}", escolhido "${picked}"`);
+            }
+            return;
+          }
+
+          const expSorted = [...expected].sort();
+          const gotSorted = [...allSel[key]].sort();
+          if (expSorted.join("|") !== gotSorted.join("|")) {
+            const missing = expected.filter((x) => !allSel[key].includes(x));
+            const extra = allSel[key].filter((x) => !expected.includes(x));
+            if (missing.length) mistakes.push(`${label}: faltou ${missing.join(", ")}`);
+            if (extra.length) mistakes.push(`${label}: sobrou ${extra.join(", ")}`);
+          }
+        }
+
+        compareList("base", "Base");
+        compareList("baseSauce", "Molho da base");
+        compareList("greens", "Greens");
+        compareList("proteins", "Proteína");
+        compareList("sauces", "Molho final");
+        compareList("crispy", "Crispy");
+
+        if ((allSel.sesame[0] || "") !== activeRecipe.sesame) {
+          mistakes.push(
+            `Sésamo: esperado "${activeRecipe.sesame}", escolhido "${allSel.sesame[0] || "(nada)"}"`
+          );
+        }
+
+        const success = mistakes.length === 0;
+        setEndState({ success, mistakes });
+        const delay = success ? 10000 : 20000;
+        setTimeout(() => resetAll(), delay);
+      }
+
+      function startRecipe(id) {
+        setActiveRecipeId(id);
+        setPhaseIndex(0);
+        setSelections({
+          base: [],
+          baseSauce: [],
+          greens: [],
+          proteins: [],
+          sauces: [],
+          crispy: [],
+          sesame: [],
+        });
+        setHistory([]);
+        setTimer(20);
+        setPhaseEmoji("😃");
+        setEndState(null);
+      }
+
+      const gridCols = useMemo(() => {
+        if (!currentPhase) return "grid grid-cols-2 gap-2";
+        if (currentPhase.key === "greens") return "grid grid-cols-3 gap-2";
+        return "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2";
+      }, [currentPhase]);
+
+      const requiredCount = activeRecipe && currentPhase
+        ? requiredCountForPhase(activeRecipe, currentPhase.key)
+        : 0;
+      const pickedCount = currentPhase ? selections[currentPhase.key].length : 0;
+
+      const baseOptions = currentPhase ? optionsForPhase(currentPhase.key) : [];
+
+      const options = useMemo(() => {
+        if (!activeRecipe || !currentPhase) return baseOptions;
+        const isMobileView = window.innerWidth < 768;
+        if (!isMobileView) return baseOptions;
+
+        const key = currentPhase.key;
+        const all = baseOptions;
+
+        let expected = [];
+        if (key === "sesame") {
+          expected = [activeRecipe.sesame];
+        } else if (key === "baseSauce" || key === "crispy") {
+          const exp = activeRecipe[key] || [];
+          expected = exp.length === 0 ? ["Não leva"] : exp.slice(0, 1);
+        } else {
+          expected = (activeRecipe[key] || []).slice();
+        }
+
+        const must = Array.from(new Set(expected));
+        const candidates = all.filter((x) => !must.includes(x));
+
+        function maxVisibleForPhase(k) {
+          if (k === "greens") return 9;
+          if (k === "sesame") return 2;
+          if (k === "baseSauce" || k === "crispy") return 6;
+          return 8;
+        }
+
+        const maxV = Math.max(maxVisibleForPhase(key), must.length);
+        const decoyKey = `${activeRecipe.id}-${key}`;
+        let chosen = decoysRef.current[decoyKey];
+        if (!chosen) {
+          const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+          chosen = shuffled.slice(0, Math.max(0, maxV - must.length));
+          decoysRef.current[decoyKey] = chosen;
+        }
+
+        const out = [...must, ...chosen];
+        return out.sort(() => Math.random() - 0.5);
+      }, [activeRecipeId, currentPhase && currentPhase.key, baseOptions]);
+
+      useEffect(() => {
+        if (ingredientsRef.current) {
+          ingredientsRef.current.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }, [phaseIndex]);
+
+      useEffect(() => {
+        const el = ingredientsRef.current;
+        if (!el) return;
+        let to;
+        const onScroll = () => {
+          setOceanPaused(true);
+          clearTimeout(to);
+          to = setTimeout(() => setOceanPaused(false), 700);
+        };
+        el.addEventListener("scroll", onScroll, { passive: true });
+        return () => el.removeEventListener("scroll", onScroll);
+      }, [ingredientsRef.current]);
+
+      function optionDisabled(opt) {
+        if (!activeRecipe || !currentPhase) return true;
+        const key = currentPhase.key;
+        const list = selections[key];
+        const req = requiredCountForPhase(activeRecipe, key);
+        if (list.length >= req) return true;
+        if (!currentPhase.repeatable && list.includes(opt)) return true;
+        return false;
+      }
+
+      function badgeIfAny(opt) {
+        if (!currentPhase) return null;
+        const key = currentPhase.key;
+        if (!["base", "proteins", "greens"].includes(key)) return null;
+        const c = badgeCount(selections[key], opt);
+        if (!c) return null;
+        return (
+          <span className="absolute -top-2 -right-2 text-xs px-1.5 py-0.5 rounded-full bg-white text-black border border-black">
+            {c}x
+          </span>
+        );
+      }
+
+      const showFireworks = !!(endState && endState.success);
+
+      const phaseTitle = currentPhase ? currentPhase.title : "";
+
+      return (
+        <div className="relative w-screen overflow-hidden" style={{ height: "100dvh" }}>
+          {/* Fundo */}
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full block [image-rendering:pixelated] [image-rendering:crisp-edges] border-2"
+            style={{ borderColor: "#ff9ecb", background: "#000" }}
+          />
+
+          {/* Fogos entre fundo e UI */}
+          {showFireworks && !reduceMotion && (
+            <div className="absolute inset-0 z-20 pointer-events-none">
+              <FireworksEmojis />
+            </div>
+          )}
+
+          {/* Camada do jogo */}
+          <div className="relative z-30 w-full h-full flex flex-col select-none">
+            {/* Top Bar */}
+            <div className="flex items-center justify-between p-3">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={resetAll}
+                  className="px-3 py-2 rounded-2xl shadow bg-white/40 backdrop-blur border border-white/60 hover:bg-white/60"
+                  style={{ touchAction: "manipulation" }}
+                >
+                  🏡 INÍCIO
+                </button>
+                <button
+                  onClick={undo}
+                  className="px-3 py-2 rounded-2xl shadow bg-white/40 backdrop-blur border border-white/60 hover:bg-white/60"
+                  style={{ touchAction: "manipulation" }}
+                >
+                  ⬅️ Desfazer
+                </button>
+              </div>
+              {activeRecipe && !endState && (
+                <div className="px-3 py-1 rounded-2xl bg-white/40 backdrop-blur border border-white/60 text-sm flex items-center gap-2">
+                  <span style={{ color: TITLE_COLOR }} className="font-bold">Tempo:</span>
+                  <span
+                    style={{ color: TITLE_COLOR }}
+                    className="font-bold text-lg tabular-nums"
+                  >
+                    {Math.max(0, timer)}
+                  </span>
+                  <span className="text-lg">{phaseEmoji}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Tela inicial */}
+            {!activeRecipe && !endState && (
+              <div className="flex-1 grid place-items-center p-3">
+                <div className="max-w-5xl w-full bg-white/40 backdrop-blur rounded-3xl p-4 border border-white/60 shadow-lg">
+                  <h1
+                    style={{ color: TITLE_COLOR }}
+                    className={`${titleCls()} text-xl mb-2 text-center`}
+                  >
+                    Poke House – Monte a Bowl 🥗
+                  </h1>
+                  <p className="text-center mb-3 text-sm">
+                    Selecione uma receita para começar.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {RECIPES.map((r) => (
+                      <button
+                        key={r.id}
+                        onClick={() => startRecipe(r.id)}
+                        className="rounded-2xl border border-white/60 bg-white/40 backdrop-blur p-3 hover:bg-white/60 transition text-left min-h-[56px]"
+                        style={{ touchAction: "manipulation" }}
+                      >
+                        <div
+                          className="text-base font-semibold"
+                          style={{ color: TITLE_COLOR }}
+                        >
+                          {r.name}
+                        </div>
+                        <div className="text-xs opacity-80">Clique para jogar</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Jogo ativo */}
+            {activeRecipe && !endState && (
+              <div className="flex-1 grid min-h-0 grid-rows-[auto,1fr] md:grid-rows-1 md:grid-cols-[280px,1fr] gap-2 p-3">
+                {/* Sidebar receitas */}
+                <div className="bg-white/40 backdrop-blur rounded-3xl p-2 border border-white/60 overflow-auto">
+                  <div className="mb-2" style={{ color: TITLE_COLOR }}>
+                    <div className={`${titleCls()} text-base`}>Receitas</div>
+                  </div>
+                  <div className="flex md:flex-col gap-2">
+                    {RECIPES.map((r) => {
+                      const active = r.id === activeRecipeId;
+                      return (
+                        <button
+                          key={r.id}
+                          onClick={() => startRecipe(r.id)}
+                          className="px-3 py-2 rounded-xl border text-left min-h-[44px]"
+                          style={{
+                            background: active ? "#7da9e3" : "rgba(255,255,255,0.6)",
+                            borderColor: "rgba(255,255,255,0.7)",
+                            touchAction: "manipulation",
+                          }}
+                        >
+                          <span
+                            className="font-semibold"
+                            style={{ color: TITLE_COLOR }}
+                          >
+                            {r.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Área de jogo */}
+                <div className="bg-white/40 backdrop-blur rounded-3xl p-3 border border-white/60 overflow-hidden flex flex-col min-h-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div
+                        style={{ color: TITLE_COLOR }}
+                        className={`${titleCls()} text-lg`}
+                      >
+                        {phaseTitle}{" "}
+                        <span className="text-xs opacity-90">
+                          {PHASES[phaseIndex]?.hint}
+                        </span>
+                      </div>
+                      <div className="text-xs mt-1">
+                        Progresso:{" "}
+                        <span
+                          style={{ color: TITLE_COLOR }}
+                          className="font-bold"
+                        >
+                          {pickedCount}/{requiredCount}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-xs opacity-80">
+                      Etapa {phaseIndex + 1} de {PHASES.length}
+                    </div>
+                  </div>
+
+                  {/* Ingredientes */}
+                  <div className="mt-3 flex-1 min-h-0">
+                    <div
+                      ref={ingredientsRef}
+                      className="max-h-[68vh] md:max-h-[60vh] overflow-y-auto -mr-1 pr-1"
+                      style={{ WebkitOverflowScrolling: "touch" }}
+                    >
+                      <div className={gridCols}>
+                        {options.map((opt) => {
+                          const isNaoLeva = opt === "Não leva";
+                          const disabled = optionDisabled(opt);
+                          const selected =
+                            selections[currentPhase.key].includes(opt);
+                          return (
+                            <button
+                              key={opt}
+                              disabled={disabled && !selected}
+                              onClick={() => handlePick(opt)}
+                              className={
+                                "relative rounded-2xl px-3 py-3 border text-left transition min-h-[56px] text-[15px] " +
+                                (selected
+                                  ? "ring-2 ring-offset-0 ring-[#404fc2]"
+                                  : "") +
+                                (disabled && !selected
+                                  ? " opacity-50 cursor-not-allowed"
+                                  : " active:scale-[0.98]")
+                              }
+                              style={
+                                isNaoLeva
+                                  ? {
+                                      background: "#ffffff",
+                                      color: "#5b9ed9",
+                                      borderColor: "#5b9ed9",
+                                      touchAction: "manipulation",
+                                    }
+                                  : {
+                                      background: "rgba(255,255,255,0.8)",
+                                      borderColor: "rgba(0,0,0,0.08)",
+                                      touchAction: "manipulation",
+                                    }
+                              }
+                              title={opt}
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="font-medium truncate">
+                                  {opt}
+                                </span>
+                                {selected && (
+                                  <span
+                                    className="text-xs"
+                                    style={{ color: TITLE_COLOR }}
+                                  >
+                                    ✔
+                                  </span>
+                                )}
+                              </div>
+                              {badgeIfAny(opt)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {currentPhase.key === "sesame" && (
+                      <div className="mt-3 text-xs opacity-80 text-center">
+                        Escolha apenas uma opção.
+                      </div>
+                    )}
+
+                    <div className="mt-3 text-center text-xs opacity-80">
+                      A fase avança automaticamente quando atingir o número exato pedido pela receita.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tela final */}
+            {endState && (
+              <div className="absolute inset-0 grid place-items-center p-4 z-40">
+                <div className="relative max-w-3xl w-full bg-white/40 backdrop-blur rounded-3xl p-6 border border-white/60 shadow-2xl">
+                  <AnimatePresence>
+                    {endState.success ? (
+                      <motion.div
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="text-center"
+                      >
+                        <h2
+                          className="text-2xl font-extrabold"
+                          style={{ color: "#03fc8c" }}
+                        >
+                          {randomPraise()}
+                        </h2>
+                        <p className="mt-2 opacity-90">
+                          Voltando ao início em ~10s…
+                        </p>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="text-center"
+                      >
+                        <h2
+                          className="text-xl font-extrabold"
+                          style={{ color: "#cc3d49" }}
+                        >
+                          Eita. Alguns ingredientes estão incorretos! O cliente
+                          vai reclamar… 😕
+                        </h2>
+                        <ul className="mt-3 text-left list-disc list-inside text-sm">
+                          {endState.mistakes?.map((m, i) => (
+                            <li key={i}>{m}</li>
+                          ))}
+                        </ul>
+                        <p className="mt-3 opacity-90">
+                          Reiniciando em ~20s…
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<PokeHouseBowlGame />);
+  </script>
+</body>
+</html>
